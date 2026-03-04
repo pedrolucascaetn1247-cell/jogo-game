@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEURAL OVERRIDE: 70 PROTOCOLOS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Share+Tech+Mono&display=swap');
+        
+        :root { 
+            --neon: #00f3ff; --pink: #ff007a; --green: #00ff88; 
+            --dark: #020205; --gold: #ffd700; --bg-glass: rgba(0, 243, 255, 0.1);
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--dark); 
+            color: white; 
+            font-family: 'Orbitron', sans-serif; 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden;
+        }
+
+        /* Efeito de Scanline/Glitch */
+        body::after {
+            content: " ";
+            position: absolute; inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 100; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        #app { 
+            width: 100%; max-width: 500px; height: 100vh; 
+            max-height: 900px; background: rgba(5, 5, 10, 0.9); 
+            border: 2px solid var(--neon); position: relative; 
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
+        }
+
+        @media (min-width: 600px) { #app { border-radius: 20px; height: 95vh; } }
+
+        .screen { padding: 20px; display: flex; flex-direction: column; height: 100%; }
+        .hidden { display: none !important; }
+
+        /* HUD */
+        .hud { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px; background: var(--bg-glass); border-bottom: 1px solid var(--neon); }
+        .stat-bar { display: flex; flex-direction: column; }
+        .bar-outer { width: 100%; height: 12px; background: #111; border: 1px solid var(--neon); border-radius: 6px; overflow: hidden; margin-top: 5px; }
+        .bar-inner { height: 100%; width: 100%; transition: 0.5s ease-out; }
+        #p-hp-bar { background: var(--green); box-shadow: 0 0 10px var(--green); }
+        #c-hp-bar { background: var(--pink); box-shadow: 0 0 10px var(--pink); }
+
+        /* Grid de Seleção */
+        .protocol-grid { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); 
+            gap: 10px; overflow-y: auto; flex-grow: 1; padding: 10px; 
+            scrollbar-width: thin; scrollbar-color: var(--neon) transparent;
+        }
+        .protocol-card { 
+            background: rgba(255,255,255,0.05); border: 1px solid #333; 
+            border-radius: 10px; padding: 10px; text-align: center; 
+            cursor: pointer; transition: 0.2s; font-size: 0.65rem;
+        }
+        .protocol-card.selected { border-color: var(--neon); background: rgba(0, 243, 255, 0.2); transform: scale(0.95); }
+        .protocol-card:hover { border-color: var(--gold); }
+
+        /* Arena */
+        .stage { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .move-display { display: flex; justify-content: space-around; width: 100%; font-size: 3.5rem; margin: 20px 0; }
+        
+        .weapon-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 20px; }
+        .weapon-btn { 
+            padding: 15px; border: 2px solid var(--neon); background: transparent; 
+            color: white; font-size: 2rem; cursor: pointer; border-radius: 15px;
+            transition: 0.2s;
+        }
+        .weapon-btn:hover { background: var(--neon); color: black; }
+        .weapon-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Cutscene */
+        #cutscene { 
+            position: absolute; inset: 0; background: rgba(0,0,0,0.9); 
+            z-index: 1000; display: none; align-items: center; 
+            justify-content: center; flex-direction: column;
+        }
+        .cut-card { 
+            width: 220px; height: 300px; border: 3px solid var(--neon); 
+            border-radius: 20px; background: #050505; display: flex; 
+            flex-direction: column; align-items: center; justify-content: center;
+            animation: cardIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 50px var(--neon);
+        }
+        @keyframes cardIn { from { transform: scale(0) rotate(-10deg); } to { transform: scale(1) rotate(0); } }
+
+        .btn-main { 
+            background: var(--neon); color: black; border: none; padding: 15px; 
+            font-weight: 900; cursor: pointer; border-radius: 5px; width: 100%;
+            font-family: 'Orbitron';
+        }
+        .mana-container { padding: 0 20px 10px; }
+        .mana-label { font-size: 0.6rem; color: var(--gold); margin-bottom: 4px; display: block; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="screen-home" class="screen">
+        <h1 style="color: var(--neon); text-align: center; margin-top: 50px;">NEURAL<br>OVERRIDE</h1>
+        <p style="text-align: center; font-size: 0.7rem; color: var(--gold); margin-bottom: 40px;">SISTEMA v4.0 ONLINE</p>
+        <input type="text" id="user-name" placeholder="ID DO OPERADOR" maxlength="12" style="background: #111; border: 1px solid var(--neon); color: white; padding: 15px; text-align: center; margin-bottom: 20px; font-family: 'Share Tech Mono';">
+        <button class="btn-main" onclick="initDeck()">VINCULAR CÓRTEX</button>
+    </div>
+
+    <div id="screen-deck" class="screen hidden">
+        <h2 style="font-size: 0.8rem; margin-bottom: 10px;">SELECIONE 3 PROTOCOLOS DE COMBATE:</h2>
+        <div class="protocol-grid" id="protocol-options"></div>
+        <button class="btn-main" id="confirm-deck" style="display:none; margin-top: 10px;" onclick="startBattle()">INICIAR INSTÂNCIA</button>
+    </div>
+
+    <div id="screen-battle" class="screen hidden">
+        <div class="hud">
+            <div class="stat-bar">
+                <span id="p-label" style="font-size: 0.6rem; color: var(--neon);">JOGADOR</span>
+                <div class="bar-outer"><div id="p-hp-bar" class="bar-inner"></div></div>
+            </div>
+            <div class="stat-bar" style="text-align: right;">
+                <span style="font-size: 0.6rem; color: var(--pink);">NÚCLEO_ORACLE</span>
+                <div class="bar-outer"><div id="c-hp-bar" class="bar-inner"></div></div>
+            </div>
+        </div>
+
+        <div class="stage">
+            <div id="status-msg" style="font-size: 0.7rem; color: var(--gold); height: 20px;">AGUARDANDO COMANDO...</div>
+            <div class="move-display">
+                <div id="p-move">❔</div>
+                <div style="font-size: 1.5rem; align-self: center;">VS</div>
+                <div id="c-move">❔</div>
+            </div>
+        </div>
+
+        <div id="battle-hand" style="display: flex; gap: 8px; justify-content: center; margin-bottom: 15px;"></div>
+
+        <div class="mana-container">
+            <span class="mana-label">ENERGIA NEURAL (MN)</span>
+            <div class="bar-outer" style="height: 6px; border-color: var(--gold);"><div id="p-mana-bar" class="bar-inner" style="background: var(--gold); width: 20%;"></div></div>
+        </div>
+
+        <div class="weapon-controls">
+            <button class="weapon-btn" onclick="playRound('pedra')">🪨</button>
+            <button class="weapon-btn" onclick="playRound('papel')">📄</button>
+            <button class="weapon-btn" onclick="playRound('tesoura')">✂️</button>
+        </div>
+    </div>
+
+    <div id="cutscene">
+        <div class="cut-card">
+            <div id="cut-icon" style="font-size: 4rem; margin-bottom: 15px;"></div>
+            <h2 id="cut-name" style="color: var(--neon); font-size: 1rem; text-align: center; padding: 0 10px;">PROTOCOLO</h2>
+            <div style="width: 50px; height: 2px; background: var(--neon); margin: 15px 0;"></div>
+            <p id="cut-desc" style="font-family: 'Share Tech Mono'; font-size: 0.8rem; color: var(--green);"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let pHP = 100, cHP = 100, pMana = 20;
+    let selectedProtocols = [];
+    const pNames = ["VÍRUS", "PULSO", "NANO", "CYBER", "BIO", "DATA", "VOID", "NEXUS", "GHOST", "SOLAR"];
+    const sNames = ["FANTASMA", "DE IMPACTO", "DE CURA", "CRÍTICO", "SHOCK", "REVERSO", "ESCUDO", "CHAMA", "ESTÁTICO", "VITAL"];
+    const icons = ["⚡", "🛡️", "🧬", "🔥", "☣️", "💾", "🛰️", "💥", "👁️", "💠"];
+
+    // Gerar 70 Cartas Traduzidas
+    const allProtocols = [];
+    for(let i=0; i<70; i++) {
+        const type = i % 4; // 0: Dano, 1: Cura, 2: Mana, 3: Especial
+        allProtocols.push({
+            id: i,
+            name: `${pNames[i % 10]} ${sNames[Math.floor(i/7) % 10]}`,
+            icon: icons[i % 10],
+            cost: 25 + (i % 25),
+            type: type,
+            val: 20 + (i % 30)
+        });
+    }
+
+    function initDeck() {
+        const name = document.getElementById('user-name').value;
+        if(!name) return alert("Insira seu ID de Operador, Líder!");
+        document.getElementById('p-label').innerText = name.toUpperCase();
+        
+        const grid = document.getElementById('protocol-options');
+        grid.innerHTML = '';
+        allProtocols.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'protocol-card';
+            div.innerHTML = `<div style="font-size:1.5rem">${p.icon}</div><b>${p.name}</b><br>MN: ${p.cost}`;
+            div.onclick = () => {
+                const idx = selectedProtocols.findIndex(s => s.id === p.id);
+                if(idx > -1) {
+                    selectedProtocols.splice(idx, 1);
+                    div.classList.remove('selected');
+                } else if(selectedProtocols.length < 3) {
+                    selectedProtocols.push(p);
+                    div.classList.add('selected');
+                }
+                document.getElementById('confirm-deck').style.display = selectedProtocols.length === 3 ? 'block' : 'none';
+            };
+            grid.appendChild(div);
+        });
+        goTo('screen-deck');
+    }
+
+    function startBattle() {
+        pHP = 100; cHP = 100; pMana = 20;
+        const hand = document.getElementById('battle-hand');
+        hand.innerHTML = '';
+        selectedProtocols.forEach(p => {
+            const btn = document.createElement('button');
+            btn.className = 'protocol-card';
+            btn.style.width = '90px';
+            btn.innerHTML = `${p.icon}<br><b>${p.name}</b>`;
+            btn.onclick = () => triggerAbility(p);
+            hand.appendChild(btn);
+        });
+        updateUI();
+        goTo('screen-battle');
+    }
+
+    function triggerAbility(p) {
+        if(pMana < p.cost) return setMsg("ENERGIA INSUFICIENTE!");
+        
+        pMana -= p.cost;
+        const cut = document.getElementById('cutscene');
+        document.getElementById('cut-icon').innerText = p.icon;
+        document.getElementById('cut-name').innerText = p.name;
+        
+        let effectTxt = "";
+        if(p.type === 0) { cHP -= p.val; effectTxt = `DANO: -${p.val}`; }
+        else if(p.type === 1) { pHP = Math.min(100, pHP + p.val); effectTxt = `CURA: +${p.val}`; }
+        else if(p.type === 2) { pMana = Math.min(100, pMana + p.val + 20); effectTxt = `RECARGA MN`; }
+        else { cHP -= 10; pHP += 10; effectTxt = `DRENO VITAL`; }
+
+        document.getElementById('cut-desc').innerText = effectTxt;
+        cut.style.display = 'flex';
+        
+        setTimeout(() => {
+            cut.style.display = 'none';
+            updateUI();
+        }, 1200);
+    }
+
+    function playRound(pChoice) {
+        const moves = ['pedra', 'papel', 'tesoura'];
+        const cChoice = moves[Math.floor(Math.random()*3)];
+        const icons = { pedra: '🪨', papel: '📄', tesoura: '✂️' };
+
+        document.getElementById('p-move').innerText = icons[pChoice];
+        document.getElementById('c-move').innerText = icons[cChoice];
+
+        if(pChoice === cChoice) {
+            setMsg("EMPATE TÉCNICO!");
+            pMana = Math.min(100, pMana + 10);
+        } else if(
+            (pChoice === 'pedra' && cChoice === 'tesoura') || 
+            (pChoice === 'papel' && cChoice === 'pedra') || 
+            (pChoice === 'tesoura' && cChoice === 'papel')
+        ) {
+            cHP -= 15;
+            pMana = Math.min(100, pMana + 25);
+            setMsg("INCURSÃO BEM SUCEDIDA!");
+        } else {
+            pHP -= 15;
+            setMsg("SISTEMA INVADIDO!");
+        }
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('p-hp-bar').style.width = pHP + '%';
+        document.getElementById('c-hp-bar').style.width = cHP + '%';
+        document.getElementById('p-mana-bar').style.width = pMana + '%';
+
+        if(cHP <= 0) { alert("VITÓRIA: NÚCLEO INIMIGO EXPURGADO!"); location.reload(); }
+        if(pHP <= 0) { alert("DERROTA: SISTEMA OPERACIONAL CORROMPIDO!"); location.reload(); }
+    }
+
+    function setMsg(m) { document.getElementById('status-msg').innerText = m; }
+    function goTo(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
